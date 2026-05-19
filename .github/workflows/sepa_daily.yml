@@ -1,0 +1,29 @@
+name: SEPA Daily Scraper
+
+on:
+  schedule:
+    # Corre todos los días a las 10 AM hora Argentina (UTC-3 = 13:00 UTC)
+    - cron: '0 13 * * *'
+  workflow_dispatch:  # También permite correrlo manualmente desde GitHub
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install requests gspread google-auth
+
+      - name: Correr scraper
+        env:
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          GOOGLE_CREDS: ${{ secrets.GOOGLE_CREDS }}
+        run: python sepa_scraper.py
